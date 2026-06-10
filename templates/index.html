@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SPTrans Eco-Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <main class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8">
+      <header class="rounded-lg border border-emerald-400/20 bg-slate-900 p-6 shadow-2xl shadow-emerald-950/40">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-emerald-300">SPTrans Sustentabilidade Urbana</p>
+            <h1 class="mt-2 text-3xl font-bold text-white sm:text-4xl">SPTrans Eco-Monitor: Gestão de Flora Urbana</h1>
+            <p class="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+              Consulta ambiental para acompanhamento de árvores, flora e compensação de carbono em terminais e corredores de ônibus.
+            </p>
+          </div>
+          <a href="/" class="inline-flex h-11 items-center justify-center rounded-md border border-slate-700 px-4 text-sm font-semibold text-slate-200 transition hover:border-emerald-300 hover:text-emerald-200">
+            Limpar filtros
+          </a>
+        </div>
+      </header>
+
+      <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-lg border border-slate-800 bg-slate-900 p-5">
+          <p class="text-sm text-slate-400">Registros exibidos</p>
+          <p class="mt-2 text-3xl font-bold text-white">{{ total_registros }}</p>
+        </div>
+        <div class="rounded-lg border border-emerald-500/30 bg-emerald-950/40 p-5">
+          <p class="text-sm text-emerald-200">Excelente</p>
+          <p class="mt-2 text-3xl font-bold text-emerald-100">{{ total_excelentes }}</p>
+        </div>
+        <div class="rounded-lg border border-amber-400/30 bg-amber-950/30 p-5">
+          <p class="text-sm text-amber-200">Alerta</p>
+          <p class="mt-2 text-3xl font-bold text-amber-100">{{ total_alertas }}</p>
+        </div>
+        <div class="rounded-lg border border-red-400/30 bg-red-950/30 p-5">
+          <p class="text-sm text-red-200">Crítico</p>
+          <p class="mt-2 text-3xl font-bold text-red-100">{{ total_criticos }}</p>
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-slate-800 bg-slate-900 p-5">
+        <form method="get" class="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+          <label class="flex flex-col gap-2">
+            <span class="text-sm font-medium text-slate-300">Zona</span>
+            <select name="zona" class="h-11 rounded-md border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-400/20">
+              <option value="">Todas as zonas</option>
+              {% for zona in zonas %}
+                <option value="{{ zona }}" {% if zona == zona_filtro %}selected{% endif %}>{{ zona }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-2">
+            <span class="text-sm font-medium text-slate-300">Status de saúde</span>
+            <select name="status" class="h-11 rounded-md border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-400/20">
+              <option value="">Todos os status</option>
+              {% for status in status_opcoes %}
+                <option value="{{ status }}" {% if status == status_filtro %}selected{% endif %}>{{ status }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <button type="submit" class="h-11 rounded-md bg-emerald-500 px-5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-950">
+            Aplicar filtros
+          </button>
+        </form>
+      </section>
+
+      <section class="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-800">
+            <thead class="bg-slate-950/70">
+              <tr>
+                <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Terminal/Corredor</th>
+                <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Zona</th>
+                <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Espécie</th>
+                <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">CO2</th>
+                <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Plantio</th>
+                <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              {% for registro in registros %}
+                {% set local = registro.terminais_rotas %}
+                {% set especie = registro.especies_flora %}
+                {% set status = registro.status_saude %}
+                <tr class="transition hover:bg-slate-800/60">
+                  <td class="px-5 py-4 text-sm font-semibold text-white">{{ local.nome_local }}</td>
+                  <td class="px-5 py-4 text-sm text-slate-300">{{ local.zona }}</td>
+                  <td class="px-5 py-4 text-sm text-slate-300">
+                    <span class="block font-medium text-slate-100">{{ especie.nome_popular }}</span>
+                    <span class="text-xs italic text-slate-400">{{ especie.nome_cientifico }}</span>
+                  </td>
+                  <td class="px-5 py-4 text-sm text-slate-300">{{ especie.capacidade_co2 }}</td>
+                  <td class="px-5 py-4 text-sm text-slate-300">{{ format_date(registro.data_plantio) }}</td>
+                  <td class="px-5 py-4 text-sm">
+                    {% if status == "Excelente" %}
+                      <span class="inline-flex rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-200 ring-1 ring-emerald-300/30">Excelente</span>
+                    {% elif status == "Alerta" %}
+                      <span class="inline-flex rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-300/30">Alerta</span>
+                    {% else %}
+                      <span class="inline-flex rounded-full bg-red-400/15 px-3 py-1 text-xs font-bold text-red-200 ring-1 ring-red-300/30">Crítico</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="6" class="px-5 py-12 text-center text-sm text-slate-400">
+                    Nenhum registro encontrado para os filtros selecionados.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
